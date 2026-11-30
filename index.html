@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>drtinz learning · Educational Services</title>
+<style>
+  /* ================= ORIGINAL PALETTE (LOCKED) ================= */
+  :root{
+    --primary: #0b2542;
+    --secondary: #ffffff;
+    --accent: #d4af37;
+    --text: #1a1a1a;
+    --muted: #6b7280;
+    --bg: #f7f7f7;
+
+    --primary-deep: #071a30;
+    --primary-soft: #0f2e4f;
+    --accent-soft: rgba(212, 175, 55, 0.12);
+    --ring: rgba(212, 175, 55, 0.35);
+    --ease: cubic-bezier(.22, 1, .36, 1);
+  }
+
+  /* ================= RESET / BASE ================= */
+  *, *::before, *::after{
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  html{
+    scroll-behavior: smooth;
+    scroll-padding-top: 90px;
+  }
+  body{
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    color: var(--text);
+    background: var(--secondary);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+    position: relative;
+  }
+  /* Film grain overlay — unique texture */
+  body::after{
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    opacity: .035;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    mix-blend-mode: multiply;
+  }
+  .container{
+    width: min(1120px, 92%);
+    margin-inline: auto;
+  }
+  a{ color: inherit; }
+  ::selection{
+    background: var(--accent);
+    color: var(--primary-deep);
+  }
+
+  /* ================= CUSTOM CURSOR GLOW ================= */
+  .cursor-glow{
+    position: fixed;
+    top: 0; left: 0;
+    width: 380px; height: 380px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(212,175,55,.10) 0%, transparent 62%);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 2;
+    opacity: 0;
+    transition: opacity .5s ease;
+    will-change: transform;
+  }
+  body.pointer-fine .cursor-glow{ opacity: 1; }
+
+  /* ================= SCROLL PROGRESS ================= */
+  .scroll-progress{
+    position: fixed;
+    top: 0; left: 0;
+    height: 3px;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent), #f3dd8e);
+    z-index: 2000;
+    box-shadow: 0 0 14px rgba(212,175,55,.6);
+    transition: width .08s linear;
+  }
+
+  /* ================= HEADER ================= */
+  .site-header{
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background: rgba(11, 37, 66, 0.86);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+    backdrop-filter: blur(14px) saturate(160%);
+    color: #fff;
+    border-bottom: 1px solid rgba(212,175,55,.18);
+    transition: background .3s var(--ease), box-shadow .3s var(--ease);
+  }
+  .site-header.scrolled{
+    background: rgba(7, 26, 48, 0.95);
+    box-shadow: 0 10px 34px rgba(0,0,0,.35);
+  }
+  .header-inner{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 0;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .logo{
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    letter-spacing: .4px;
+    text-transform: lowercase;
+    font-size: 1.08rem;
+    color: #fff;
+    text-decoration: none;
+  }
+  .logo-mark{
+    width: 30px; height: 30px;
+    display: grid;
+    place-items: center;
+    border-radius: 9px;
+    background: linear-gradient(140deg, var(--accent), #b38f2c);
+    color: var(--primary-deep);
+    font-weight: 900;
+    font-size: .82rem;
+    letter-spacing: 0;
+    box-shadow: 0 4px 14px rgba(212,175,55,.35);
+  }
+  .main-nav{
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .main-nav a{
+    color: rgba(255,255,255,.9);
+    text-decoration: none;
+    font-weight: 500;
+    font-size: .94rem;
+    padding: 8px 14px;
+    border-radius: 999px;
+    position: relative;
+    transition: color .2s var(--ease), background .2s var(--ease);
+  }
+  .main-nav a:hover{
+    color: var(--accent);
+    background: rgba(212,175,55,.10);
+  }
+  .main-nav a.active{
+    color: var(--primary-deep);
+    background: var(--accent);
+    font-weight: 700;
+  }
+
+  /* ================= HERO ================= */
+  .hero{
+    position: relative;
+    background:
+      radial-gradient(1100px 500px at 80% -10%, rgba(212,175,55,.16), transparent 60%),
+      radial-gradient(900px 460px at 10% 110%, rgba(212,175,55,.10), transparent 55%),
+      linear-gradient(135deg, #0b1b3a 0%, #0b2542 65%, #071a30 100%);
+    color: #fff;
+    padding: 78px 0 64px;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  /* Animated grid lines */
+  .hero::before{
+    content: "";
+    position: absolute;
+    inset: -2px;
+    background-image:
+      linear-gradient(rgba(212,175,55,.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(212,175,55,.07) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 30%, transparent 78%);
+    -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 30%, transparent 78%);
+    z-index: -1;
+    animation: gridDrift 26s linear infinite;
+  }
+  @keyframes gridDrift{
+    from{ background-position: 0 0, 0 0; }
+    to{ background-position: 64px 64px, 64px 64px; }
+  }
+  /* Floating orbs */
+  .orb{
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(60px);
+    z-index: -1;
+    opacity: .5;
+    pointer-events: none;
+  }
+  .orb-1{ width: 320px; height: 320px; background: var(--accent); top: -90px; right: 6%; animation: float1 14s ease-in-out infinite; }
+  .orb-2{ width: 240px; height: 240px; background: #1e4d7b; bottom: -70px; left: 4%; animation: float2 18s ease-in-out infinite; }
+  @keyframes float1{ 0%,100%{ transform: translateY(0) } 50%{ transform: translateY(34px) } }
+  @keyframes float2{ 0%,100%{ transform: translateY(0) } 50%{ transform: translateY(-30px) } }
+
+  .hero-content{
+    text-align: center;
+    padding: 22px 0;
+    max-width: 860px;
+    margin-inline: auto;
+  }
+  .hero-eyebrow{
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: .78rem;
+    font-weight: 700;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    color: var(--accent);
+    padding: 7px 16px;
+    border-radius: 999px;
+    border: 1px solid rgba(212,175,55,.4);
+    background: rgba(212,175,55,.08);
+    margin-bottom: 22px;
+  }
+  .hero-eyebrow .dot{
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 0 rgba(212,175,55,.7);
+    animation: pulseDot 2.2s infinite;
+  }
+  @keyframes pulseDot{
+    0%{ box-shadow: 0 0 0 0 rgba(212,175,55,.6) }
+    70%{ box-shadow: 0 0 0 12px rgba(212,175,55,0) }
+    100%{ box-shadow: 0 0 0 0 rgba(212,175,55,0) }
+  }
+  .hero h1{
+    font-size: clamp(2.1rem, 5.2vw, 3.45rem);
+    font-weight: 800;
+    margin: 0 0 16px;
+    letter-spacing: -.6px;
+    line-height: 1.08;
+    background: linear-gradient(180deg, #ffffff 30%, #cfe0f0 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .hero h1 .accent-word{
+    background: linear-gradient(120deg, var(--accent) 10%, #f6e6a8 55%, var(--accent) 100%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: shimmer 5s linear infinite;
+  }
+  @keyframes shimmer{
+    to{ background-position: 200% center; }
+  }
+  .hero p{
+    margin: 0 auto 30px;
+    opacity: .9;
+    font-size: clamp(1rem, 2vw, 1.12rem);
+    max-width: 640px;
+    color: #dbe6f2;
+  }
+  .hero-actions{
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .cta{
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--accent);
+    color: #1b1b1b;
+    padding: 14px 28px;
+    border-radius: 999px;
+    font-weight: 700;
+    text-decoration: none;
+    font-size: 1rem;
+    box-shadow: 0 10px 30px -8px rgba(212,175,55,.65);
+    transition: transform .25s var(--ease), box-shadow .25s var(--ease);
+    position: relative;
+    overflow: hidden;
+    will-change: transform;
+  }
+  .cta::after{
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.55) 50%, transparent 70%);
+    transform: translateX(-130%);
+    transition: transform .7s var(--ease);
+  }
+  .cta:hover::after{ transform: translateX(130%); }
+  .cta:hover{ transform: translateY(-2px); box-shadow: 0 16px 40px -8px rgba(212,175,55,.75); }
+  .cta .arrow{ transition: transform .3s var(--ease); }
+  .cta:hover .arrow{ transform: translateX(4px); }
+
+  .cta-ghost{
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 13px 24px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,.28);
+    color: #fff;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: .96rem;
+    transition: border-color .25s, background .25s, transform .25s var(--ease);
+  }
+  .cta-ghost:hover{
+    border-color: var(--accent);
+    background: rgba(212,175,55,.12);
+    transform: translateY(-2px);
+  }
+
+  .hero-stats{
+    display: flex;
+    justify-content: center;
+    gap: 44px;
+    flex-wrap: wrap;
+    margin-top: 54px;
+    padding-top: 30px;
+    border-top: 1px solid rgba(212,175,55,.16);
+  }
+  .hero-stat b{
+    display: block;
+    font-size: 1.7rem;
+    font-weight: 800;
+    color: var(--accent);
+    letter-spacing: -.5px;
+  }
+  .hero-stat span{
+    font-size: .82rem;
+    text-transform: uppercase;
+    letter-spacing: 1.4px;
+    color: #a9bed4;
+    font-weight: 600;
+  }
+
+  /* ================= SECTIONS ================= */
+  .section{ padding: 68px 0; position: relative; }
+  .section-head{
+    max-width: 640px;
+    margin-bottom: 40px;
+  }
+  .kicker{
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    font-size: .74rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+  .kicker::before{
+    content: "";
+    width: 26px; height: 2px;
+    background: var(--accent);
+    border-radius: 2px;
+  }
+  .section h2{
+    font-size: clamp(1.5rem, 3.2vw, 2.05rem);
+    color: var(--primary);
+    font-weight: 800;
+    letter-spacing: -.5px;
+    line-height: 1.2;
+  }
+  .section .lead{
+    color: var(--muted);
+    margin-top: 12px;
+    font-size: 1.02rem;
+  }
+
+  /* ================= ABOUT ================= */
+  .about-wrap{
+    display: grid;
+    grid-template-columns: 1.15fr .85fr;
+    gap: 40px;
+    align-items: center;
+  }
+  @media (max-width: 820px){ .about-wrap{ grid-template-columns: 1fr; } }
+  .about-text p{ color: #374151; font-size: 1.04rem; }
+  .about-text p + p{ margin-top: 14px; }
+  .about-panel{
+    background: var(--primary);
+    color: #fff;
+    border-radius: 22px;
+    padding: 30px 28px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 30px 60px -30px rgba(11,37,66,.6);
+  }
+  .about-panel::before{
+    content: "";
+    position: absolute;
+    width: 220px; height: 220px;
+    background: radial-gradient(circle, rgba(212,175,55,.30), transparent 70%);
+    top: -70px; right: -70px;
+    border-radius: 50%;
+  }
+  .about-panel h3{
+    color: var(--accent);
+    font-size: .78rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+  }
+  .about-panel ul{ list-style: none; display: grid; gap: 14px; }
+  .about-panel li{
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    font-size: .96rem;
+    color: #e3edf7;
+  }
+  .about-panel li .ico{
+    flex: none;
+    width: 26px; height: 26px;
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    background: rgba(212,175,55,.18);
+    color: var(--accent);
+    font-size: .8rem;
+    font-weight: 800;
+  }
+
+  /* ================= SERVICES (3D TILT CARDS) ================= */
+  .service-grid{
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    perspective: 1400px;
+  }
+  .service-item{
+    position: relative;
+    background: var(--secondary);
+    border: 1px solid #e8ecf1;
+    border-radius: 20px;
+    padding: 30px 26px;
+    transform-style: preserve-3d;
+    transition: transform .45s var(--ease), box-shadow .45s var(--ease), border-color .3s;
+    box-shadow: 0 4px 18px -6px rgba(11,37,66,.08);
+    will-change: transform;
+    overflow: hidden;
+  }
+  .service-item::before{
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgba(212,175,55,.10), transparent 60%);
+    opacity: 0;
+    transition: opacity .3s;
+    pointer-events: none;
+  }
+  .service-item:hover::before{ opacity: 1; }
+  .service-item:hover{
+    border-color: rgba(212,175,55,.55);
+    box-shadow: 0 30px 60px -22px rgba(11,37,66,.28);
+  }
+  .service-item .num{
+    font-size: .72rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: var(--accent);
+    margin-bottom: 16px;
+    display: block;
+  }
+  .service-icon{
+    width: 52px; height: 52px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    margin-bottom: 18px;
+    background: linear-gradient(145deg, rgba(212,175,55,.18), rgba(212,175,55,.05));
+    border: 1px solid rgba(212,175,55,.28);
+    color: var(--primary);
+    transform: translateZ(24px);
+  }
+  .service-icon svg{ width: 26px; height: 26px; }
+  .service-item h3{
+    margin: 0 0 8px;
+    color: var(--primary);
+    font-size: 1.12rem;
+    font-weight: 700;
+    transform: translateZ(18px);
+  }
+  .service-item p{
+    margin: 0;
+    color: var(--muted);
+    font-size: .95rem;
+    transform: translateZ(10px);
+  }
+
+  /* ================= MISSION / VISION ================= */
+  .mv-grid{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  @media (max-width: 760px){ .mv-grid{ grid-template-columns: 1fr; } }
+  .mv-card{
+    position: relative;
+    background: #f4f7fb;
+    padding: 36px 32px;
+    border-radius: 22px;
+    border: 1px solid #e6ecf3;
+    overflow: hidden;
+    transition: transform .35s var(--ease), box-shadow .35s var(--ease);
+  }
+  .mv-card:hover{
+    transform: translateY(-5px);
+    box-shadow: 0 26px 50px -24px rgba(11,37,66,.28);
+  }
+  .mv-card::after{
+    content: "";
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 5px;
+    background: linear-gradient(180deg, var(--accent), #b38f2c);
+    border-radius: 5px;
+  }
+  .mv-card .tag{
+    font-size: .72rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+    display: block;
+  }
+  .mv-card h3{
+    font-size: 1.35rem;
+    color: var(--primary);
+    margin-bottom: 10px;
+    font-weight: 800;
+  }
+  .mv-card p{ color: #3b4a5a; margin: 0; }
+
+  /* ================= WHY CHOOSE US ================= */
+  .why-grid{
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+  }
+  .why-item{
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    background: var(--secondary);
+    border: 1px solid #e8ecf1;
+    padding: 22px 22px;
+    border-radius: 16px;
+    transition: transform .3s var(--ease), box-shadow .3s var(--ease), border-color .3s;
+  }
+  .why-item:hover{
+    transform: translateY(-4px);
+    border-color: rgba(212,175,55,.5);
+    box-shadow: 0 20px 40px -22px rgba(11,37,66,.24);
+  }
+  .why-check{
+    flex: none;
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: rgba(22,163,74,.10);
+    color: #16a34a;
+    font-weight: 900;
+    font-size: .9rem;
+    border: 1px solid rgba(22,163,74,.25);
+  }
+  .why-item h4{
+    font-size: 1rem;
+    color: var(--primary);
+    margin-bottom: 3px;
+    font-weight: 700;
+  }
+  .why-item p{
+    font-size: .9rem;
+    color: var(--muted);
+    margin: 0;
+  }
+
+  /* ================= ENQUIRY ================= */
+  .enquiry-shell{
+    display: grid;
+    grid-template-columns: .9fr 1.1fr;
+    gap: 34px;
+    align-items: stretch;
+  }
+  @media (max-width: 880px){ .enquiry-shell{ grid-template-columns: 1fr; } }
+
+  .enquiry-aside{
+    background:
+      radial-gradient(600px 300px at 100% 0%, rgba(212,175,55,.18), transparent 60%),
+      linear-gradient(160deg, #0b2542, #071a30);
+    color: #fff;
+    border-radius: 24px;
+    padding: 40px 34px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+  }
+  .enquiry-aside h3{
+    font-size: 1.5rem;
+    font-weight: 800;
+    margin-bottom: 12px;
+    letter-spacing: -.4px;
+  }
+  .enquiry-aside p{
+    color: #c9d8e8;
+    font-size: .97rem;
+    margin-bottom: 26px;
+  }
+  .aside-contact{ display: grid; gap: 14px; }
+  .aside-contact a{
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    text-decoration: none;
+    color: #e3edf7;
+    font-size: .95rem;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(255,255,255,.09);
+    transition: background .25s, border-color .25s, transform .25s var(--ease);
+  }
+  .aside-contact a:hover{
+    background: rgba(212,175,55,.14);
+    border-color: rgba(212,175,55,.4);
+    transform: translateX(4px);
+  }
+  .aside-contact .ic{
+    width: 34px; height: 34px;
+    flex: none;
+    border-radius: 9px;
+    display: grid;
+    place-items: center;
+    background: rgba(212,175,55,.18);
+    color: var(--accent);
+  }
+  .aside-contact .ic svg{ width: 17px; height: 17px; }
+
+  .enquiry-form{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    background: var(--secondary);
+    padding: 34px 30px;
+    border-radius: 24px;
+    border: 1px solid #e8ecf1;
+    box-shadow: 0 30px 70px -40px rgba(11,37,66,.35);
+    align-content: start;
+  }
+  @media (max-width: 700px){ .enquiry-form{ grid-template-columns: 1fr; } }
+  .form-row{ display: flex; flex-direction: column; gap: 7px; position: relative; }
+  .form-row.full{ grid-column: 1 / -1; }
+  .form-row label{
+    font-weight: 700;
+    font-size: .8rem;
+    letter-spacing: .4px;
+    text-transform: uppercase;
+    color: #4b5b6d;
+  }
+  .form-row input,
+  .form-row select,
+  .form-row textarea{
+    padding: 13px 15px;
+    border: 1.5px solid #dbe2ea;
+    border-radius: 12px;
+    font-size: .98rem;
+    background: #fbfcfe;
+    width: 100%;
+    font-family: inherit;
+    color: var(--text);
+    transition: border-color .2s, box-shadow .2s, background .2s;
+  }
+  .form-row textarea{ resize: vertical; min-height: 92px; }
+  .form-row input:focus,
+  .form-row select:focus,
+  .form-row textarea:focus{
+    outline: none;
+    border-color: var(--accent);
+    background: #fff;
+    box-shadow: 0 0 0 4px var(--ring);
+  }
+  .form-row.invalid input,
+  .form-row.invalid select{
+    border-color: #dc2626;
+    box-shadow: 0 0 0 4px rgba(220,38,38,.12);
+  }
+  .field-error{
+    font-size: .76rem;
+    color: #dc2626;
+    font-weight: 600;
+    min-height: 14px;
+  }
+
+  .submit-btn{
+    grid-column: 1 / -1;
+    position: relative;
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    padding: 16px;
+    border-radius: 999px;
+    font-weight: 800;
+    cursor: pointer;
+    font-size: 1rem;
+    letter-spacing: .3px;
+    overflow: hidden;
+    transition: background .25s, transform .2s var(--ease), box-shadow .25s;
+    margin-top: 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+  .submit-btn:hover{
+    background: var(--primary-soft);
+    box-shadow: 0 18px 40px -18px rgba(11,37,66,.55);
+    transform: translateY(-2px);
+  }
+  .submit-btn:active{ transform: translateY(0); }
+  .submit-btn .spinner{
+    width: 17px; height: 17px;
+    border: 2.5px solid rgba(255,255,255,.35);
+    border-top-color: #fff;
+    border-radius: 50%;
+    display: none;
+    animation: spin .7s linear infinite;
+  }
+  .submit-btn.loading .spinner{ display: inline-block; }
+  @keyframes spin{ to{ transform: rotate(360deg); } }
+
+  .form-status{
+    grid-column: 1 / -1;
+    font-size: .92rem;
+    min-height: 22px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 2px 0;
+  }
+  .form-status.success{ color: #15803d; }
+  .form-status.error{ color: #dc2626; }
+
+  /* ================= WHATSAPP FLOAT ================= */
+  .wa-float{
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 1500;
+    background: #25D366;
+    color: #fff;
+    text-decoration: none;
+    font-weight: 700;
+    padding: 15px 22px;
+    border-radius: 999px;
+    box-shadow: 0 10px 30px rgba(37,211,102,.45);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: transform .25s var(--ease), box-shadow .25s;
+    font-size: .97rem;
+    letter-spacing: .2px;
+  }
+  .wa-float:hover{
+    transform: translateY(-3px) scale(1.03);
+    box-shadow: 0 16px 40px rgba(37,211,102,.55);
+  }
+  .wa-float svg{ width: 22px; height: 22px; }
+  .wa-float .wa-label{ display: inline; }
+  @media (max-width: 480px){
+    .wa-float{ padding: 15px; }
+    .wa-float .wa-label{ display: none; }
+  }
+
+  /* ================= FOOTER ================= */
+  .site-footer{
+    background: var(--primary-deep);
+    color: #fff;
+    padding: 56px 0 34px;
+    position: relative;
+    overflow: hidden;
+  }
+  .site-footer::before{
+    content: "";
+    position: absolute;
+    top: -140px; left: 50%;
+    transform: translateX(-50%);
+    width: 700px; height: 280px;
+    background: radial-gradient(circle, rgba(212,175,55,.16), transparent 68%);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .footer-top{
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr;
+    gap: 40px;
+    position: relative;
+    z-index: 1;
+  }
+  @media (max-width: 780px){ .footer-top{ grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 520px){ .footer-top{ grid-template-columns: 1fr; gap: 30px; } }
+  .footer-brand{
+    font-weight: 800;
+    font-size: 1.35rem;
+    letter-spacing: .3px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .footer-brand .logo-mark{ width: 32px; height: 32px; }
+  .footer-about{ color: #9fb3c8; font-size: .93rem; max-width: 300px; }
+  .footer-col h4{
+    font-size: .76rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+    font-weight: 800;
+  }
+  .footer-col ul{ list-style: none; display: grid; gap: 10px; }
+  .footer-col a{
+    color: #c5d4e3;
+    text-decoration: none;
+    font-size: .93rem;
+    transition: color .2s, transform .2s;
+    display: inline-block;
+  }
+  .footer-col a:hover{ color: var(--accent); transform: translateX(3px); }
+  .footer-bottom{
+    margin-top: 44px;
+    padding-top: 22px;
+    border-top: 1px solid rgba(255,255,255,.08);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 1;
+  }
+  .footer-copy{ font-size: .85rem; color: #7e94ab; }
+
+  /* ================= SCROLL REVEAL ================= */
+  .reveal{
+    opacity: 0;
+    transform: translateY(26px);
+    transition: opacity .8s var(--ease), transform .8s var(--ease);
+    will-change: opacity, transform;
+  }
+  .reveal.in{ opacity: 1; transform: translateY(0); }
+  .reveal-stagger > *{
+    opacity: 0;
+    transform: translateY(22px);
+    transition: opacity .7s var(--ease), transform .7s var(--ease);
+  }
+  .reveal-stagger.in > *{ opacity: 1; transform: translateY(0); }
+  .reveal-stagger.in > *:nth-child(1){ transition-delay: .04s; }
+  .reveal-stagger.in > *:nth-child(2){ transition-delay: .10s; }
+  .reveal-stagger.in > *:nth-child(3){ transition-delay: .16s; }
+  .reveal-stagger.in > *:nth-child(4){ transition-delay: .22s; }
+  .reveal-stagger.in > *:nth-child(5){ transition-delay: .28s; }
+  .reveal-stagger.in > *:nth-child(6){ transition-delay: .34s; }
+
+  /* Reduced motion */
+  @media (prefers-reduced-motion: reduce){
+    *{ animation: none !important; transition: none !important; }
+    .reveal, .reveal-stagger > *{ opacity: 1 !important; transform: none !important; }
+    html{ scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Cursor glow + scroll progress -->
+<div class="cursor-glow" aria-hidden="true"></div>
+<div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+<!-- ================= HEADER ================= -->
+<header class="site-header" id="siteHeader">
+  <div class="container header-inner">
+    <a class="logo" href="#top" aria-label="drtinz learning home">
+      <span class="logo-mark">dz</span>
+      drtinz learning
+    </a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="#about">About</a>
+      <a href="#services">Services</a>
+      <a href="#mission-vision">Mission &amp; Vision</a>
+      <a href="#why-choose">Why Us</a>
+      <a href="#enquiries">Enquire</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ================= HERO ================= -->
+<section class="hero" id="top">
+  <div class="orb orb-1" aria-hidden="true"></div>
+  <div class="orb orb-2" aria-hidden="true"></div>
+  <div class="container hero-content">
+    <span class="hero-eyebrow"><span class="dot"></span> Zimbabwe · Online Education</span>
+    <h1>drtinz learning<br><span class="accent-word">Excellence, delivered.</span></h1>
+    <p>Your go-to educational supplier for ZIMSEC &amp; Cambridge online lessons, HBC projects, and academic support — accessible, affordable, and learner-centred.</p>
+    <div class="hero-actions">
+      <a class="cta" href="#enquiries">Enquire about Lessons <span class="arrow">→</span></a>
+      <a class="cta-ghost" href="#services">Explore services</a>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat"><b>2+</b><span>Curricula</span></div>
+      <div class="hero-stat"><b>100%</b><span>Online</span></div>
+      <div class="hero-stat"><b>HBC</b><span>Projects</span></div>
+      <div class="hero-stat"><b>ZW</b><span>Based</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ABOUT ================= -->
+<section id="about" class="section">
+  <div class="container about-wrap">
+    <div class="about-text reveal">
+      <span class="kicker">About us</span>
+      <h2>Quality educational support, made accessible.</h2>
+      <p class="lead" style="margin-bottom:16px;">drtinz learning is an educational service provider committed to helping learners access quality educational support.</p>
+      <p>We focus on online lessons, ZIMSEC and Cambridge academic support, and Heritage-Based Curriculum (HBC) projects. Our goal is to make education more accessible, convenient and affordable while helping learners develop their academic abilities.</p>
+      <p>From project planning to examination preparation, we walk alongside learners with dedicated, learner-centred guidance at every step.</p>
+    </div>
+    <aside class="about-panel reveal">
+      <h3>What drives us</h3>
+      <ul>
+        <li><span class="ico">✓</span><div><strong style="color:#fff;">Accessible</strong> — learning that fits your schedule.</div></li>
+        <li><span class="ico">✓</span><div><strong style="color:#fff;">Affordable</strong> — quality support without the premium.</div></li>
+        <li><span class="ico">✓</span><div><strong style="color:#fff;">Accountable</strong> — dedicated guidance from start to finish.</div></li>
+      </ul>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= SERVICES ================= -->
+<section id="services" class="section">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="kicker">Our services</span>
+      <h2>Everything a learner needs, in one place.</h2>
+      <p class="lead">From day-to-day lessons to full project development — we cover the academic journey.</p>
+    </div>
+    <div class="service-grid reveal-stagger" id="serviceGrid">
+      <article class="service-item">
+        <span class="num">01</span>
+        <div class="service-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h20v12H2z"/><path d="M2 10h20"/><path d="M6 14h4"/></svg>
+        </div>
+        <h3>Online Lessons</h3>
+        <p>Academic lessons and learning support delivered online, on your schedule.</p>
+      </article>
+      <article class="service-item">
+        <span class="num">02</span>
+        <div class="service-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5a2 2 0 0 1 2-2h9l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M14 3v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/></svg>
+        </div>
+        <h3>ZIMSEC HBC Projects</h3>
+        <p>Project guidance and support across different learning areas.</p>
+      </article>
+      <article class="service-item">
+        <span class="num">03</span>
+        <div class="service-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        </div>
+        <h3>ZIMSEC Academic Support</h3>
+        <p>Educational resources and examination preparation for ZIMSEC learners.</p>
+      </article>
+      <article class="service-item">
+        <span class="num">04</span>
+        <div class="service-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8"/><path d="M3.6 15h16.8"/><path d="M12 3a15 15 0 0 1 0 18"/><path d="M12 3a15 15 0 0 0 0 18"/></svg>
+        </div>
+        <h3>Cambridge Academic Support</h3>
+        <p>Learning assistance for Cambridge curriculum students.</p>
+      </article>
+      <article class="service-item">
+        <span class="num">05</span>
+        <div class="service-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+        </div>
+        <h3>Project Development</h3>
+        <p>Guidance through project planning, research, development and evaluation.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MISSION & VISION ================= -->
+<section id="mission-vision" class="section">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="kicker">Direction</span>
+      <h2>Mission &amp; Vision</h2>
+    </div>
+    <div class="mv-grid reveal-stagger">
+      <div class="mv-card">
+        <span class="tag">Our mission</span>
+        <h3>Empowering learners</h3>
+        <p>To provide accessible, affordable and quality educational services that empower learners to achieve academic excellence.</p>
+      </div>
+      <div class="mv-card">
+        <span class="tag">Our vision</span>
+        <h3>Beyond Zimbabwe</h3>
+        <p>To become a trusted and recognised educational service provider in Zimbabwe and beyond.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= WHY CHOOSE US ================= -->
+<section id="why-choose" class="section">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="kicker">Why choose us</span>
+      <h2>Built around the learner.</h2>
+      <p class="lead">Every service is designed to remove friction and put progress first.</p>
+    </div>
+    <div class="why-grid reveal-stagger">
+      <div class="why-item">
+        <span class="why-check">✓</span>
+        <div><h4>Convenient online learning</h4><p>Learn from anywhere, on a schedule that fits.</p></div>
+      </div>
+      <div class="why-item">
+        <span class="why-check">✓</span>
+        <div><h4>ZIMSEC &amp; Cambridge</h4><p>Support across both curricula under one roof.</p></div>
+      </div>
+      <div class="why-item">
+        <span class="why-check">✓</span>
+        <div><h4>Dedicated HBC guidance</h4><p>Hands-on support for Heritage-Based Curriculum projects.</p></div>
+      </div>
+      <div class="why-item">
+        <span class="why-check">✓</span>
+        <div><h4>Learner-centred support</h4><p>Guidance shaped around individual academic needs.</p></div>
+      </div>
+      <div class="why-item">
+        <span class="why-check">✓</span>
+        <div><h4>Commitment to development</h4><p>Focused on measurable academic growth.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ENQUIRY ================= -->
+<section id="enquiries" class="section">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="kicker">Get in touch</span>
+      <h2>Enquire about Lessons &amp; Projects</h2>
+      <p class="lead">Tell us what you need — we’ll reply via WhatsApp with the next steps.</p>
+    </div>
+
+    <div class="enquiry-shell reveal">
+      <aside class="enquiry-aside">
+        <div>
+          <h3>Let’s talk learning.</h3>
+          <p>Prefer to reach out directly? Use any of the channels below — we’re quick to respond.</p>
+        </div>
+        <div class="aside-contact">
+          <a href="https://wa.me/263788202763" target="_blank" rel="noopener">
+            <span class="ic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.2-1.8-.9-2.1-1-.3-.1-.5-.2-.7.1-.2.3-.8 1-.9 1.2-.2.2-.4.2-.7.1-.3-.2-1.3-.5-2.5-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.6c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.6-.1-.2-.7-1.7-1-2.3-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.1 1.1-1.1 2.6s1.1 3 1.3 3.2c.2.2 2.2 3.4 5.3 4.7.7.3 1.3.5 1.8.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.2-.3-.2-.5-.3z"/><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.1-1.3A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20z"/></svg></span>
+            +263 788 202 763
+          </a>
+          <a href="mailto:drtinzofficial@gmail.com">
+            <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 6 10-6"/></svg></span>
+            drtinzofficial@gmail.com
+          </a>
+          <a href="#enquiries">
+            <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span>
+            Zimbabwe · Online
+          </a>
+        </div>
+      </aside>
+
+      <form id="enquiryForm" class="enquiry-form" novalidate autocomplete="off">
+        <div class="form-row">
+          <label for="name">Full Name</label>
+          <input type="text" id="name" name="name" placeholder="Your name" required />
+          <span class="field-error" data-error="name"></span>
+        </div>
+        <div class="form-row">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" placeholder="you@example.com" required />
+          <span class="field-error" data-error="email"></span>
+        </div>
+        <div class="form-row">
+          <label for="phone">Phone <span style="font-weight:400;text-transform:none;color:#94a3b8;">(optional)</span></label>
+          <input type="tel" id="phone" name="phone" placeholder="+2637..." />
+          <span class="field-error" data-error="phone"></span>
+        </div>
+        <div class="form-row">
+          <label for="interest">Area of Interest</label>
+          <select id="interest" name="interest" required>
+            <option value="" disabled selected>Select an option</option>
+            <option>ZIMSEC HBC Projects</option>
+            <option>ZIMSEC Academic Support</option>
+            <option>Cambridge Academic Support</option>
+            <option>Online Lessons</option>
+            <option>Project Development</option>
+          </select>
+          <span class="field-error" data-error="interest"></span>
+        </div>
+        <div class="form-row full">
+          <label for="message">Message</label>
+          <textarea id="message" name="message" rows="4" placeholder="Tell us about your needs..."></textarea>
+        </div>
+        <button type="submit" class="submit-btn" id="submitBtn">
+          <span class="spinner" aria-hidden="true"></span>
+          <span class="btn-label">Submit Enquiry</span>
+        </button>
+        <div id="formStatus" class="form-status" role="status" aria-live="polite"></div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ================= WHATSAPP FLOAT ================= -->
+<a class="wa-float" href="https://wa.me/263788202763?text=Hello%20drtinz%20learning%2C%20I%20would%20like%20to%20enquire%20about%20lessons%20and%20projects." target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.2-1.8-.9-2.1-1-.3-.1-.5-.2-.7.1-.2.3-.8 1-.9 1.2-.2.2-.4.2-.7.1-.3-.2-1.3-.5-2.5-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.6c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.6-.1-.2-.7-1.7-1-2.3-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.1 1.1-1.1 2.6s1.1 3 1.3 3.2c.2.2 2.2 3.4 5.3 4.7.7.3 1.3.5 1.8.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.2-.3-.2-.5-.3z"/><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.1-1.3A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20z"/></svg>
+  <span class="wa-label">WhatsApp</span>
+</a>
+
+<!-- ================= FOOTER ================= -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-top">
+      <div>
+        <div class="footer-brand"><span class="logo-mark">dz</span> drtinz learning</div>
+        <p class="footer-about">Accessible, affordable, quality educational services for ZIMSEC and Cambridge learners — online, anywhere in Zimbabwe and beyond.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Explore</h4>
+        <ul>
+          <li><a href="#about">About</a></li>
+          <li><a href="#services">Services</a></li>
+          <li><a href="#mission-vision">Mission &amp; Vision</a></li>
+          <li><a href="#why-choose">Why Us</a></li>
+          <li><a href="#enquiries">Enquiry</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Connect</h4>
+        <ul>
+          <li><a href="https://tiktok.com/@drtinz_officialzw" target="_blank" rel="noopener">TikTok</a></li>
+          <li><a href="https://www.instagram.com/drtinz_officialzw?igsh=ems3YmIyNWs2YW4y" target="_blank" rel="noopener">Instagram</a></li>
+          <li><a href="https://www.facebook.com/share/18eDVB1SKh/" target="_blank" rel="noopener">Facebook</a></li>
+          <li><a href="https://youtube.com/@drtinzofficialzw?si=ieIHE-D9lXEukGJh" target="_blank" rel="noopener">YouTube</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-copy">© <span id="year"></span> drtinz learning. All Rights Reserved.</div>
+      <div class="footer-copy">Phone/WhatsApp: +263 788 202 763 · Email: drtinzofficial@gmail.com</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- helpers ---------- */
+  const $ = (s, ctx = document) => ctx.querySelector(s);
+  const $$ = (s, ctx = document) => Array.from(ctx.querySelectorAll(s));
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isFinePointer = window.matchMedia('(pointer: fine)').matches;
+  if (isFinePointer) document.body.classList.add('pointer-fine');
+
+  /* ---------- current year ---------- */
+  const yearEl = $('#year');
+  if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+  /* ---------- custom cursor glow ---------- */
+  const glow = $('.cursor-glow');
+  if (glow && isFinePointer && !prefersReduced) {
+    let gx = window.innerWidth / 2, gy = window.innerHeight / 2;
+    let cx = gx, cy = gy;
+    window.addEventListener('pointermove', (e) => {
+      gx = e.clientX; gy = e.clientY;
+    }, { passive: true });
+    (function raf(){
+      cx += (gx - cx) * 0.14;
+      cy += (gy - cy) * 0.14;
+      glow.style.transform = `translate(${cx}px, ${cy}px) translate(-50%, -50%)`;
+      requestAnimationFrame(raf);
+    })();
+  }
+
+  /* ---------- scroll progress + sticky header ---------- */
+  const progress = $('#scrollProgress');
+  const header = $('#siteHeader');
+  function onScroll(){
+    const h = document.documentElement;
+    const scrolled = h.scrollTop;
+    const max = h.scrollHeight - h.clientHeight;
+    const pct = max > 0 ? (scrolled / max) * 100 : 0;
+    if (progress) progress.style.width = pct + '%';
+    if (header) header.classList.toggle('scrolled', scrolled > 10);
+    highlightNav();
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  /* ---------- active nav highlight ---------- */
+  const navLinks = $$('.main-nav a');
+  const sections = $$('section[id]');
+  function highlightNav(){
+    const pos = window.scrollY + 130;
+    let currentId = '';
+    sections.forEach(sec => {
+      if (pos >= sec.offsetTop) currentId = sec.id;
+    });
+    navLinks.forEach(a => {
+      const href = a.getAttribute('href') || '';
+      a.classList.toggle('active', href === '#' + currentId);
+    });
+  }
+
+  /* ---------- scroll reveal ---------- */
+  const revealEls = $$('.reveal, .reveal-stagger');
+  if ('IntersectionObserver' in window && !prefersReduced) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.14, rootMargin: '0px 0px -60px 0px' });
+    revealEls.forEach(el => io.observe(el));
+  } else {
+    revealEls.forEach(el => el.classList.add('in'));
+  }
+
+  /* ---------- 3D tilt on service cards ---------- */
+  if (isFinePointer && !prefersReduced) {
+    $$('.service-item').forEach(card => {
+      let rafId = null;
+      card.addEventListener('pointermove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const px = (e.clientX - rect.left) / rect.width;
+        const py = (e.clientY - rect.top) / rect.height;
+        const rx = (0.5 - py) * 9;
+        const ry = (px - 0.5) * 11;
+        card.style.setProperty('--mx', (px * 100) + '%');
+        card.style.setProperty('--my', (py * 100) + '%');
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(() => {
+          card.style.transform = `perspective(1000px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-4px)`;
+        });
+      });
+      card.addEventListener('pointerleave', () => {
+        if (rafId) cancelAnimationFrame(rafId);
+        card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) translateY(0)';
+      });
+    });
+  }
+
+  /* ---------- magnetic buttons (hero + submit) ---------- */
+  if (isFinePointer && !prefersReduced) {
+    $$('.cta, .cta-ghost, .submit-btn').forEach(btn => {
+      btn.addEventListener('pointermove', (e) => {
+        const r = btn.getBoundingClientRect();
+        const mx = e.clientX - r.left - r.width / 2;
+        const my = e.clientY - r.top - r.height / 2;
+        btn.style.transform = `translate(${mx * 0.10}px, ${my * 0.16}px)`;
+      });
+      btn.addEventListener('pointerleave', () => {
+        btn.style.transform = '';
+      });
+    });
+  }
+
+  /* ---------- FORM: validation + WhatsApp handoff ---------- */
+  const form = $('#enquiryForm');
+  const statusEl = $('#formStatus');
+  const submitBtn = $('#submitBtn');
+  const btnLabel = $('.btn-label', submitBtn);
+
+  const rules = {
+    name: v => {
+      if (!v) return 'Please enter your full name.';
+      if (v.length < 2) return 'Name looks too short.';
+      return '';
+    },
+    email: v => {
+      if (!v) return 'Please enter your email.';
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return 'Enter a valid email address.';
+      return '';
+    },
+    phone: v => {
+      if (!v) return '';
+      if (!/^[+0-9()\-\s]{7,20}$/.test(v)) return 'Enter a valid phone number.';
+      return '';
+    },
+    interest: v => v ? '' : 'Please choose an area of interest.'
+  };
+
+  function setFieldError(name, msg){
+    const row = form.querySelector(`[name="${name}"]`)?.closest('.form-row');
+    const errEl = form.querySelector(`[data-error="${name}"]`);
+    if (errEl) errEl.textContent = msg;
+    if (row) row.classList.toggle('invalid', !!msg);
+  }
+
+  function clearFieldError(name){
+    setFieldError(name, '');
+  }
+
+  function validateField(name){
+    const field = form.elements[name];
+    if (!field) return true;
+    const value = (field.value || '').trim();
+    if (rules[name]) {
+      const msg = rules[name](value);
+      setFieldError(name, msg);
+      return !msg;
+    }
+    return true;
+  }
+
+  // live validation on blur + input
+  ['name','email','phone','interest'].forEach(name => {
+    const field = form.elements[name];
+    if (!field) return;
+    field.addEventListener('blur', () => validateField(name));
+    field.addEventListener('input', () => {
+      if (field.closest('.form-row').classList.contains('invalid')) {
+        validateField(name);
+      }
+      if (statusEl.classList.contains('error')) {
+        statusEl.className = 'form-status';
+        statusEl.textContent = '';
+      }
+    });
+    field.addEventListener('change', () => validateField(name));
+  });
+
+  function setStatus(msg, type){
+    statusEl.textContent = msg;
+    statusEl.className = 'form-status' + (type ? ' ' + type : '');
+  }
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+
+    // validate all fields
+    let allValid = true;
+    ['name','email','phone','interest'].forEach(name => {
+      if (!validateField(name)) allValid = false;
+    });
+
+    if (!allValid) {
+      setStatus('Please fix the highlighted fields and try again.', 'error');
+      const firstInvalid = form.querySelector('.form-row.invalid input, .form-row.invalid select');
+      if (firstInvalid) firstInvalid.focus();
+      return;
+    }
+
+    // gather values
+    const name = form.elements.name.value.trim();
+    const email = form.elements.email.value.trim();
+    const phone = form.elements.phone.value.trim();
+    const interest = form.elements.interest.value;
+    const message = form.elements.message.value.trim();
+
+    // build whatsapp message
+    const lines = [
+      'Hello drtinz learning,',
+      '',
+      `Name: ${name}`,
+      `Email: ${email}`,
+      phone ? `Phone: ${phone}` : null,
+      `Interest: ${interest}`,
+      message ? `Message: ${message}` : null
+    ].filter(Boolean);
+
+    const encoded = encodeURIComponent(lines.join('\n'));
+
+    // UI feedback
+    submitBtn.classList.add('loading');
+    submitBtn.disabled = true;
+    if (btnLabel) btnLabel.textContent = 'Opening WhatsApp…';
+    setStatus(`Thanks, ${name.split(' ')[0]}! Opening WhatsApp with your enquiry…`, 'success');
+
+    // open WhatsApp after a short, natural pause
+    const WA_URL = `https://wa.me/263788202763?text=${encoded}`;
+    setTimeout(() => {
+      const win = window.open(WA_URL, '_blank', 'noopener');
+      // fallback if popup blocked
+      if (!win) {
+        window.location.href = WA_URL;
+      }
+      submitBtn.classList.remove('loading');
+      submitBtn.disabled = false;
+      if (btnLabel) btnLabel.textContent = 'Submit Enquiry';
+    }, 700);
+  });
+
+  // prevent accidental double submission via Enter spam
+  form.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA') {
+      // allow enter on submit button
+      if (e.target.type !== 'submit') e.preventDefault();
+    }
+  });
+
+  /* ---------- initialise ---------- */
+  onScroll();
+  setTimeout(() => {
+    // trigger reveal for anything already in view (safety net)
+    $$('.reveal, .reveal-stagger').forEach(el => {
+      const r = el.getBoundingClientRect();
+      if (r.top < window.innerHeight * 0.92) el.classList.add('in');
+    });
+  }, 80);
+})();
+</script>
+</body>
+</html>
